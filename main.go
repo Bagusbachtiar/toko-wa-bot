@@ -135,7 +135,7 @@ func main() {
 						continue
 					}
 
-					// Ignore duplicate retries from Meta with the same message ID
+					// 1.Ignore duplicate retries from Meta with the same message ID
 					seenMu.Lock()
 					if seenIDs[msg.ID] {
 						seenMu.Unlock()
@@ -143,6 +143,14 @@ func main() {
 						continue
 					}
 					seenIDs[msg.ID] = true
+
+					// 2. Per-phone 3-second cooldown (prevents spam bursts after downtime!)
+					if lastTime, exists := lastReplyByPhone[msg.From]; exists && time.Since(lastTime) < 3*time.Second {
+						seenMu.Unlock()
+						log.Printf("Rate-limited burst message from %s", msg.From)
+						continue
+					}
+					lastReplyByPhone[msg.From] = time.Now()
 					seenMu.Unlock()
 
 					// Security: only respond to OWNER_PHONE if configured
