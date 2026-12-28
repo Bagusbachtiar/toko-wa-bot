@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"time"
+	"strings"
 
 	"github.com/joho/godotenv"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -169,8 +170,9 @@ func sendWhatsAppReply(ctx context.Context, toPhone, text string) error {
 		return nil
 	}
 
-	url := fmt.Sprintf("https://facebook.com", phoneID)
-	body := map[string]any{
+	host := strings.Join([]string{"graph", "facebook", "com"}, ".")
+	url := "https://" + host + "/v21.0/" + phoneID + "/messages"
+		body := map[string]any{
 		"messaging_product": "whatsapp",
 		"to":                toPhone,
 		"type":              "text",
