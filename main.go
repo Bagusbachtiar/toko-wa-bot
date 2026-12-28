@@ -10,6 +10,7 @@ import (
 	"os"
 	"time"
 	"strings"
+	"sync"
 
 	"github.com/joho/godotenv"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -21,6 +22,7 @@ type WebhookPayload struct {
 		Changes []struct {
 			Value struct {
 				Messages []struct {
+					ID	 string `json:"id"`
 					From string `json:"from"`
 					Type string `json:"type"`
 					Text struct {
@@ -112,6 +114,9 @@ func main() {
 		http.Error(w, "Forbidden", http.StatusForbidden)
 	})
 
+	var seenMu sync.Mutex
+	seenIDs := make(map[string]bool)
+
 	// 3. Meta WhatsApp Incoming Message Webhook (POST /webhook)
 	mux.HandleFunc("POST /webhook", func(w http.ResponseWriter, r *http.Request) {
 		var payload WebhookPayload
@@ -129,6 +134,16 @@ func main() {
 					if msg.Type != "text" {
 						continue
 					}
+
+					// Ignore duplicate retries from Meta with the same message ID
+					seenMu.Lock()
+					if seenIDs[msg.ID] {
+						seenMu.Unlock()
+						log.Printf("Skipped duplicate webhook retry: %s", msg.ID)
+						continue
+					}
+					seenIDs[msg.ID] = true
+					seenMu.Unlock()
 
 					// Security: only respond to OWNER_PHONE if configured
 					ownerPhone := os.Getenv("OWNER_PHONE")
