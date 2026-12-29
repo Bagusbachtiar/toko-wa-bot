@@ -116,6 +116,7 @@ func main() {
 
 	var seenMu sync.Mutex
 	seenIDs := make(map[string]bool)
+	lastReplyByPhone := make(map[string]time.Time)
 
 	// 3. Meta WhatsApp Incoming Message Webhook (POST /webhook)
 	mux.HandleFunc("POST /webhook", func(w http.ResponseWriter, r *http.Request) {
