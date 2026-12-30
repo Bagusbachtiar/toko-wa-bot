@@ -16,7 +16,7 @@ type ParsedCommand struct {
 	Keyword string // e.g. "kertas a4"
 }
 
-// ParseMessage splits raw WhatsApp text into an Action and Keyword.
+// ParseMessage splits raw WhatsApp text into an Actasion and Keyword.
 func ParseMessage(rawText string) (ParsedCommand, error) {
 	// 1. Trim extra spaces & lowercase everything ("  HARGA   Kertas A4 " -> "harga kertas a4")
 	cleaned := strings.TrimSpace(strings.ToLower(rawText))
