@@ -9,8 +9,8 @@ Key Features
 	• stock <produk> — Lists remaining warehouse stock (jumlah) per variant, flagging out-of-stock (0 pcs (Habis)) items.
 	• tagihan <produk> — Retrieves the 10 most recent billing records (Tagihan), joined with product (Produk) and sales rep (Sales) records, including dates and payment notes.
 • Asynchronous Webhook Processing: Immediately acknowledges Meta POST /webhook requests with 200 OK and processes PostgreSQL queries + outbound WhatsApp replies in a background goroutine with context.WithTimeout.
-• Webhook Idempotency & Rate-Limiting: Deduplicates incoming Meta message IDs (wamid) using a mutex-protected map (sync.Mutex) and enforces a per-phone cooldown to prevent duplicate replies during webhook retries or burst spam.
-• Phone Number Access Control: Restricts queries to authorized owner/team WhatsApp numbers via environment configuration.
+• Webhook Idempotency: Deduplicates incoming Meta message IDs (wamid) using a mutex-protected map (sync.Mutex) to prevent duplicate replies during webhook retries.
+• Phone Number Access Control: Restricts queries to authorized owner WhatsApp numbers via environment configuration (OWNER_PHONE).
 • Table-Driven Unit Tests: Includes go test coverage (parser_test.go) validating command parsing, case normalization, whitespace cleanup, and sentinel error handling (errors.Is).
 
 Architecture & Tech Stack
