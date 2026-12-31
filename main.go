@@ -78,9 +78,6 @@ func main() {
 			return FormatStockReply(cmd.Keyword, items)
 
 		case "tagihan":
-			return "🚧 Fitur cek tagihan segera hadir!"
-
-				case "tagihan":
 			items, err := store.SearchTagihan(ctx, cmd.Keyword)
 			if err != nil {
 				log.Println("DB error:", err)
