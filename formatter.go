@@ -71,3 +71,25 @@ func FormatStockReply(keyword string, items []ProdukItem) string {
 
 	return strings.TrimSpace(b.String())
 }
+
+// FormatTagihanReply builds the WhatsApp reply for "tagihan <produk>"
+func FormatTagihanReply(keyword string, items []TagihanItem) string {
+	if len(items) == 0 {
+		return fmt.Sprintf("❌ Tagihan untuk produk *%s* tidak ditemukan.", keyword)
+	}
+
+	var b strings.Builder
+	fmt.Fprintf(&b, "🧾 *Tagihan Produk: %s*\n\n", strings.TrimSpace(items[0].NamaProduk))
+
+	for _, item := range items {
+		tgl := item.Tanggal.Format("02 Jan 2006")
+		fmt.Fprintf(&b, "• *%s* (%s)\n  Tagihan: %s\n  Catatan: %s\n",
+			strings.TrimSpace(item.NamaSales),
+			tgl,
+			strings.TrimSpace(item.Tagihan),
+			strings.TrimSpace(item.Notes),
+		)
+	}
+
+	return strings.TrimSpace(b.String())
+}

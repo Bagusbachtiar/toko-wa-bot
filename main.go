@@ -80,6 +80,14 @@ func main() {
 		case "tagihan":
 			return "🚧 Fitur cek tagihan segera hadir!"
 
+				case "tagihan":
+			items, err := store.SearchTagihan(ctx, cmd.Keyword)
+			if err != nil {
+				log.Println("DB error:", err)
+				return "⚠️ Gagal mengambil data tagihan dari database."
+			}
+			return FormatTagihanReply(cmd.Keyword, items)
+
 		default:
 			return ErrUnknownCommand.Error()
 		}

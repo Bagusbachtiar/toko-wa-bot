@@ -20,6 +20,14 @@ type ProdukItem struct {
 	Harga      int
 }
 
+type TagihanItem struct {
+	NamaProduk string
+	NamaSales  string
+	Tagihan    string
+	Notes      string
+	Tanggal    time.Time
+}
+
 func NewStore(db *pgxpool.Pool) *Store {
 	return &Store{db: db}
 }
@@ -56,3 +64,36 @@ func (s *Store) SearchProduk(ctx context.Context, keyword string) ([]ProdukItem,
 	return items, nil
 }
 
+// SearchTagihan finds recent invoice/billing records matching Produk.nama
+func (s *Store) SearchTagihan(ctx context.Context, keyword string) ([]TagihanItem, error) {
+	query := `
+		SELECT p.nama, sal.sales, t.tagihan, COALESCE(NULLIF(t.notes, ''), '-'), t.tanggal
+		FROM "Tagihan" t
+		JOIN "Produk" p ON t.produk_id = p.id
+		JOIN "Sales" sal ON t.sales_id = sal.id
+		WHERE p.nama ILIKE '%' || $1 || '%'
+		ORDER BY t.tanggal DESC
+		LIMIT 10
+	`
+
+	rows, err := s.db.Query(ctx, query, keyword)
+	if err != nil {
+		return nil, fmt.Errorf("query tagihan failed: %w", err)
+	}
+	defer rows.Close()
+
+	items := []TagihanItem{}
+	for rows.Next() {
+		var item TagihanItem
+		if err := rows.Scan(&item.NamaProduk, &item.NamaSales, &item.Tagihan, &item.Notes, &item.Tanggal); err != nil {
+			return nil, fmt.Errorf("scan tagihan row failed: %w", err)
+		}
+		items = append(items, item)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return items, nil
+}
